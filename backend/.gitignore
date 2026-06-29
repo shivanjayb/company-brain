@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+data/chroma/
+data/gaps.json
+.venv/
+venv/

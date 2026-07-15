@@ -1,0 +1,11 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+google-genai>=0.7
+langgraph>=0.2.60
+langchain-text-splitters>=0.3
+chromadb>=0.5.20
+pdfplumber>=0.11
+requests>=2.32
+python-multipart>=0.0.9
+python-dotenv>=1.0
+fpdf2>=2.7

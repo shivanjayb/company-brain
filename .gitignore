@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Runtime data (vector store, sqlite, uploads)
+backend/data/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Env
+.env

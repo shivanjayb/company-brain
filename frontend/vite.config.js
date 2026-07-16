@@ -7,7 +7,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       // Dev convenience: the frontend talks to /api, Vite forwards to the backend.
-      "/api": "http://localhost:8000",
+      "/api": "http://127.0.0.1:8000",
     },
   },
 });

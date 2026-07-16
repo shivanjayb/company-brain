@@ -25,7 +25,7 @@ CONNECTORS = {
 def sync(sources: list[str] | None = None, run_workflows: bool = False) -> dict:
     """Ingest all (or the named) sources. Returns per-source counts."""
     results = {}
-    known_ids = {d["id"] for d in db.list_documents()}
+    known_docs = {d["id"]: d for d in db.list_documents()}
     for name, (fetch, is_configured) in CONNECTORS.items():
         if sources and name not in sources:
             continue
@@ -40,7 +40,11 @@ def sync(sources: list[str] | None = None, run_workflows: bool = False) -> dict:
         count = 0
         failed = 0
         for raw in raw_docs:
-            is_new = raw["doc_id"] not in known_ids
+            existing = known_docs.get(raw["doc_id"])
+            if existing and existing["updated"] == raw.get("updated"):
+                count += 1
+                continue
+            is_new = existing is None
             try:
                 ingest_document(raw, run_workflow=run_workflows and is_new)
                 count += 1

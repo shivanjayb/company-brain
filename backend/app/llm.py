@@ -102,7 +102,18 @@ def _generate_text(model, contents, config_kwargs) -> str:
             last = e
             if not _is_transient(e) or attempt == _MAX_RETRIES - 1:
                 raise
-            time.sleep(2 ** attempt)  # 1s, 2s, 4s, 8s
+            
+            # If rate limit is hit, wait for a longer/dynamic duration
+            msg = str(e)
+            if "429" in msg or "resource_exhausted" in msg.lower():
+                match = re.search(r"retry in ([\d\.]+)s", msg)
+                if match:
+                    sleep_time = float(match.group(1)) + 1.0
+                else:
+                    sleep_time = 15.0
+                time.sleep(sleep_time)
+            else:
+                time.sleep(2 ** attempt)  # 1s, 2s, 4s, 8s
     raise last
 
 
@@ -122,17 +133,30 @@ def complete_text(model: str, system: str, user: str, max_tokens: int = 4096) ->
     })
 
 
+def _clean_schema(schema: dict) -> dict:
+    """Recursively strip 'additionalProperties' from schema as Gemini API does not accept it."""
+    if not isinstance(schema, dict):
+        return schema
+    cleaned = {}
+    for k, v in schema.items():
+        if k == "additionalProperties":
+            continue
+        if isinstance(v, dict):
+            cleaned[k] = _clean_schema(v)
+        elif isinstance(v, list):
+            cleaned[k] = [_clean_schema(item) if isinstance(item, dict) else item for item in v]
+        else:
+            cleaned[k] = v
+    return cleaned
+
+
 def complete_json(model: str, system: str, user: str, schema: dict, max_tokens: int = 4096) -> dict:
-    schema_instruction = (
-        f"{system}\n\n"
-        "You MUST respond with ONLY a single valid JSON object matching this JSON Schema. "
-        "No markdown code fences, no commentary, no text before or after the JSON.\n\n"
-        f"JSON Schema:\n{json.dumps(schema)}"
-    )
+    cleaned = _clean_schema(schema)
     raw = _generate_text(model, user, {
-        "system_instruction": schema_instruction,
+        "system_instruction": system,
         "max_output_tokens": max(max_tokens, 4096),
         "response_mime_type": "application/json",
+        "response_schema": cleaned,
     })
     raw = _strip_fences(raw)
     try:

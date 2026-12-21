@@ -1,18 +1,14 @@
-# Company Brain 🧠
+# Company Brain
 
-**AI agent for organizational intelligence.** Connects GitHub, Notion, Slack and uploaded
-PDFs into a single organizational memory with department-aware routing, cited answers with
-confidence scores, knowledge-gap detection, autonomous workflows, and a decision memory graph.
+Company Brain gives teams a single place to ask questions about scattered internal knowledge. It brings GitHub, Notion, Slack and PDFs into a shared workspace and traces answers back to source material.
 
-Built as a **LangGraph multi-agent system**:
+**[Open the website](https://company-brain-black.vercel.app)**
 
-| Agent | Role |
-|---|---|
-| **Ingestion Agent** | pulls documents from all connected platforms (`backend/app/ingestion.py`) |
-| **Extraction Agent** | mines structured entities: decisions, action items, deadlines, departments (`agents/extraction.py`) |
-| **Query Agent** | LangGraph pipeline: classify → retrieve → recall memory → generate → gap-check (`agents/query_graph.py`) |
-| **Workflow Agent** | LangGraph pipeline: summarize → extract actions → notify; deadline escalation (`agents/workflow.py`) |
-| **Memory Agent** | decision nodes (what/when/who/why/rejected) + decision graph + historical recall (`agents/memory.py`) |
+## How it works
+
+The FastAPI backend ingests documents and extracts decisions, owners, deadlines and other entities. The LangGraph query pipeline classifies a question by department, retrieves relevant material, recalls prior decisions, and generates a cited answer with a confidence score. Low-coverage questions feed a knowledge-gap view. The workflow pipeline can summarize documents and record follow-up actions.
+
+The React dashboard surfaces answers, ingestion status, gaps, decision history and workflow events. Bundled sample data lets you explore the workflow before connecting external accounts. See the [demo walkthrough](docs/DEMO_SCRIPT.md).
 
 ## Quick start (only a Gemini key needed)
 
@@ -65,7 +61,3 @@ backend/.venv/bin/python scripts/make_sample_pdfs.py
 `GET /api/workflows/events` · `POST /api/workflows/scan-deadlines` · `GET /api/stats`
 
 Interactive docs at http://localhost:8000/docs once the backend is running.
-
-## Demo
-
-See [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) for the full stage walkthrough.
